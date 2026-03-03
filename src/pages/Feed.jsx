@@ -4,6 +4,10 @@ import API from "../services/api";
 function Feed() {
   const [posts, setPosts] = useState([]);
   const [commentText, setCommentText] = useState({});
+  const [loading, setLoading] = useState(true);
+
+  // Get backend base URL (remove /api)
+  const BASE_URL = import.meta.env.VITE_API_URL.replace("/api", "");
 
   useEffect(() => {
     fetchPosts();
@@ -12,13 +16,15 @@ function Feed() {
   const fetchPosts = async () => {
     try {
       const res = await API.get("/posts");
-      setPosts(res.data);
+      setPosts(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
       console.log("FETCH POSTS ERROR:", err);
+      setPosts([]);
+    } finally {
+      setLoading(false);
     }
   };
 
-  // ❤️ LIKE
   const handleLike = async (postId) => {
     try {
       await API.put(`/posts/${postId}/like`);
@@ -28,150 +34,110 @@ function Feed() {
     }
   };
 
-  // 💬 COMMENT
-  const handleComment = async (postId) => {
-    try {
-      await API.put(`/posts/${postId}/comment`, {
-        text: commentText[postId],
-      });
-
-      setCommentText({
-        ...commentText,
-        [postId]: "",
-      });
-
-      fetchPosts();
-    } catch (err) {
-      console.log(err);
-    }
-  };
+  if (loading) {
+    return <h2 style={{ textAlign: "center" }}>Loading...</h2>;
+  }
 
   return (
     <div
       style={{
         background: "#fafafa",
         minHeight: "100vh",
-        paddingTop: "20px",
+        paddingTop: "40px",
       }}
     >
-      {posts.map((post) => (
-        <div
-          key={post._id}
-          style={{
-            background: "#fff",
-            width: "500px",
-            margin: "20px auto",
-            borderRadius: "12px",
-            boxShadow: "0 2px 10px rgba(0,0,0,0.08)",
-            overflow: "hidden",
-          }}
-        >
-          {/* USER HEADER */}
+      {posts
+        .filter((post) => post.imageUrl && post.imageUrl !== "")
+        .map((post) => (
           <div
+            key={post._id}
             style={{
-              padding: "12px",
-              display: "flex",
-              alignItems: "center",
-              fontWeight: "600",
+              background: "#fff",
+              width: "470px",
+              margin: "30px auto",
+              borderRadius: "8px",
+              border: "1px solid #ddd",
+              overflow: "hidden",
             }}
           >
+            {/* HEADER */}
             <div
               style={{
-                width: "35px",
-                height: "35px",
-                borderRadius: "50%",
-                background: "#ccc",
-                marginRight: "10px",
+                display: "flex",
+                alignItems: "center",
+                padding: "12px",
+                fontWeight: "600",
+              }}
+            >
+              <div
+                style={{
+                  width: "32px",
+                  height: "32px",
+                  borderRadius: "50%",
+                  background: "#ccc",
+                  marginRight: "10px",
+                }}
+              />
+              {post.user?.username}
+            </div>
+
+            {/* IMAGE FIXED HERE */}
+            <img
+              src={`${BASE_URL}/uploads/${post.imageUrl}`}
+              alt="post"
+              style={{
+                width: "100%",
+                maxHeight: "600px",
+                objectFit: "cover",
+                display: "block",
               }}
             />
-            {post.user?.username}
-          </div>
 
-          {/* IMAGE */}
-          {post.imageUrl && (
-            <div style={{ width: "100%", height: "400px" }}>
-              <img
-                src={`${import.meta.env.VITE_API_URL}${post.imageUrl}`}
-                alt="post"
+            {/* ACTIONS */}
+            <div style={{ padding: "12px" }}>
+              <div
                 style={{
-                  width: "100%",
-                  height: "100%",
-                  objectFit: "cover",
-                }}
-              />
-            </div>
-          )}
-
-          {/* ACTIONS */}
-          <div style={{ padding: "12px" }}>
-            <button
-              onClick={() => handleLike(post._id)}
-              style={{
-                border: "none",
-                background: "none",
-                fontSize: "18px",
-                cursor: "pointer",
-              }}
-            >
-              ❤️ {post.likes?.length || 0}
-            </button>
-
-            {/* CAPTION */}
-            <p style={{ marginTop: "8px" }}>
-              <strong>{post.user?.username}</strong> {post.caption}
-            </p>
-
-            {/* COMMENTS LIST */}
-            {post.comments?.map((comment, index) => (
-              <div key={index} style={{ fontSize: "14px" }}>
-                <strong>
-                  {comment.user?.username || "User"}
-                </strong>{" "}
-                {comment.text}
-              </div>
-            ))}
-
-            {/* ADD COMMENT */}
-            <div
-              style={{
-                marginTop: "10px",
-                display: "flex",
-                borderTop: "1px solid #eee",
-                paddingTop: "10px",
-              }}
-            >
-              <input
-                type="text"
-                placeholder="Add a comment..."
-                value={commentText[post._id] || ""}
-                onChange={(e) =>
-                  setCommentText({
-                    ...commentText,
-                    [post._id]: e.target.value,
-                  })
-                }
-                style={{
-                  flex: 1,
-                  border: "none",
-                  outline: "none",
-                }}
-              />
-              <button
-                onClick={() => handleComment(post._id)}
-                style={{
-                  border: "none",
-                  background: "none",
-                  color: "#0095f6",
-                  fontWeight: "600",
+                  fontSize: "18px",
                   cursor: "pointer",
+                  marginBottom: "8px",
+                }}
+                onClick={() => handleLike(post._id)}
+              >
+                ❤️ {post.likes?.length || 0}
+              </div>
+
+              {/* CAPTION */}
+              <div style={{ marginBottom: "10px" }}>
+                <strong>{post.user?.username}</strong> {post.caption}
+              </div>
+
+              {/* COMMENT INPUT */}
+              <div
+                style={{
+                  borderTop: "1px solid #eee",
+                  paddingTop: "10px",
                 }}
               >
-                Post
-              </button>
+                <input
+                  type="text"
+                  placeholder="Add a comment..."
+                  value={commentText[post._id] || ""}
+                  onChange={(e) =>
+                    setCommentText({
+                      ...commentText,
+                      [post._id]: e.target.value,
+                    })
+                  }
+                  style={{
+                    width: "100%",
+                    border: "none",
+                    outline: "none",
+                  }}
+                />
+              </div>
             </div>
           </div>
-        </div>
-      ))}
+        ))}
     </div>
   );
 }

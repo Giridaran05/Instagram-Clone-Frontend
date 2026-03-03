@@ -1,75 +1,44 @@
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 function Navbar() {
   const navigate = useNavigate();
-  const location = useLocation();
-  const user = JSON.parse(localStorage.getItem("user"));
 
-  const logout = () => {
+  let user = null;
+
+  try {
+    const stored = localStorage.getItem("user");
+    user = stored ? JSON.parse(stored) : null;
+  } catch (error) {
+    localStorage.removeItem("user");
+  }
+
+  const handleLogout = () => {
     localStorage.clear();
     navigate("/login");
   };
 
-  const isActive = (path) => location.pathname === path;
-
   return (
-    <div style={styles.nav}>
-      {/* Left - Logo */}
-      <div style={styles.left}>
-        <Link to="/" style={styles.logo}>
-          Instagram Clone
-        </Link>
-      </div>
+    <nav style={styles.nav}>
+      <div style={styles.logo}>Instagram Clone</div>
 
-      {/* Center - Navigation */}
-      <div style={styles.center}>
-        <Link
-          to="/"
-          style={{
-            ...styles.link,
-            ...(isActive("/") && styles.active),
-          }}
-        >
-          🏠 Home
-        </Link>
-
-        <Link
-          to="/create"
-          style={{
-            ...styles.link,
-            ...(isActive("/create") && styles.active),
-          }}
-        >
-          ➕ Create
-        </Link>
-
-        <Link
-          to="/notifications"
-          style={{
-            ...styles.link,
-            ...(isActive("/notifications") && styles.active),
-          }}
-        >
-          🔔 Notifications
-        </Link>
+      <div style={styles.links}>
+        <Link to="/" style={styles.link}>Home</Link>
+        <Link to="/create" style={styles.link}>Create</Link>
+        <Link to="/notifications" style={styles.link}>Notifications</Link>
 
         {user && (
-          <Link
-            to={`/profile/${user._id}`}
-            style={styles.link}
-          >
-            👤 Profile
+          <Link to={`/profile/${user._id}`} style={styles.link}>
+            Profile
           </Link>
         )}
-      </div>
 
-      {/* Right - Logout */}
-      <div style={styles.right}>
-        <button onClick={logout} style={styles.logout}>
-          Logout
-        </button>
+        {user && (
+          <button onClick={handleLogout} style={styles.logout}>
+            Logout
+          </button>
+        )}
       </div>
-    </div>
+    </nav>
   );
 }
 
@@ -78,48 +47,29 @@ const styles = {
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
-    padding: "10px 40px",
-    borderBottom: "1px solid #dbdbdb",
-    background: "white",
-    position: "sticky",
-    top: 0,
-    zIndex: 1000,
-  },
-  left: {
-    flex: 1,
-  },
-  center: {
-    flex: 1,
-    display: "flex",
-    justifyContent: "center",
-    gap: "25px",
-  },
-  right: {
-    flex: 1,
-    display: "flex",
-    justifyContent: "flex-end",
+    padding: "12px 40px",
+    borderBottom: "1px solid #ddd",
+    backgroundColor: "#fff",
   },
   logo: {
-    textDecoration: "none",
-    fontSize: "20px",
+    fontSize: "22px",
     fontWeight: "bold",
-    color: "black",
+  },
+  links: {
+    display: "flex",
+    gap: "20px",
+    alignItems: "center",
   },
   link: {
     textDecoration: "none",
-    color: "black",
-    fontWeight: "500",
-  },
-  active: {
-    borderBottom: "2px solid black",
-    paddingBottom: "3px",
+    color: "#333",
   },
   logout: {
-    background: "#0095f6",
-    border: "none",
-    color: "white",
     padding: "6px 12px",
-    borderRadius: "4px",
+    backgroundColor: "#0095f6",
+    color: "#fff",
+    border: "none",
+    borderRadius: "6px",
     cursor: "pointer",
   },
 };

@@ -1,5 +1,6 @@
 import { Routes, Route, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
+
 import Feed from "./pages/Feed";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -10,7 +11,6 @@ import CreateStory from "./pages/CreateStory";
 
 function App() {
   const location = useLocation();
-  const token = localStorage.getItem("token");
 
   const hideNavbar =
     location.pathname === "/login" ||
@@ -18,27 +18,17 @@ function App() {
 
   return (
     <>
-      {token && !hideNavbar && <Navbar />}
+      {/* 🔥 Show navbar on all pages except login/register */}
+      {!hideNavbar && <Navbar />}
 
       <Routes>
-        {/* Feed */}
         <Route path="/" element={<Feed />} />
         <Route path="/feed" element={<Feed />} />
-
-        {/* Auth */}
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-
-        {/* Post */}
         <Route path="/create" element={<CreatePost />} />
-
-        {/* Profile */}
         <Route path="/profile/:id" element={<Profile />} />
-
-        {/* Notifications */}
         <Route path="/notifications" element={<Notifications />} />
-
-        {/* Stories */}
         <Route path="/story" element={<CreateStory />} />
       </Routes>
     </>

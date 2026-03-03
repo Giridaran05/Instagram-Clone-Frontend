@@ -1,11 +1,16 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import API from "../services/api";
 
 function Register() {
   const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [bio, setBio] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
+
+  const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -13,22 +18,22 @@ function Register() {
     setMessage("");
 
     try {
-      const res = await API.post("/users", {
+      const res = await API.post("/users/register", {
         username,
+        email,
+        password,
         bio,
       });
 
-      setMessage("✅ User Created Successfully!");
-      console.log("Created User:", res.data);
+      setMessage("✅ User Registered Successfully!");
 
-      // Store user in localStorage (temporary demo login)
-      localStorage.setItem("user", JSON.stringify(res.data));
+      // Optional: auto login after register
+      localStorage.setItem("token", res.data.token);
+      localStorage.setItem("user", JSON.stringify(res.data.user));
 
-      // Clear form
-      setUsername("");
-      setBio("");
+      navigate("/");
     } catch (err) {
-      console.error(err);
+      console.error(err.response?.data || err.message);
       setMessage("❌ Error creating user");
     } finally {
       setLoading(false);
@@ -37,7 +42,7 @@ function Register() {
 
   return (
     <div style={{ padding: "20px" }}>
-      <h2>Create User</h2>
+      <h2>Register</h2>
 
       <form onSubmit={handleSubmit}>
         <input
@@ -45,6 +50,24 @@ function Register() {
           placeholder="Username"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
+          required
+        />
+        <br /><br />
+
+        <input
+          type="email"
+          placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+        <br /><br />
+
+        <input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
           required
         />
         <br /><br />
@@ -58,7 +81,7 @@ function Register() {
         <br /><br />
 
         <button type="submit" disabled={loading}>
-          {loading ? "Creating..." : "Create User"}
+          {loading ? "Creating..." : "Register"}
         </button>
       </form>
 

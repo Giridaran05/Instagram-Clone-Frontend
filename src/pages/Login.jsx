@@ -5,23 +5,37 @@ import { useNavigate } from "react-router-dom";
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+
   const navigate = useNavigate();
 
   const handleLogin = async (e) => {
     e.preventDefault();
 
     try {
+      setLoading(true);
+
       const res = await API.post("/users/login", {
         email,
         password,
       });
 
-      localStorage.setItem("token", res.data.token);
-      localStorage.setItem("user", JSON.stringify(res.data.user));
+      // 🔥 Check if token exists
+      if (res.data.token) {
+        localStorage.setItem("token", res.data.token);
+        localStorage.setItem("user", JSON.stringify(res.data.user));
 
-      navigate("/");
+        // 🔥 Force refresh so Navbar appears instantly
+        window.location.href = "/";
+      } else {
+        alert("Login failed. No token received.");
+      }
+
     } catch (err) {
-      alert("Invalid credentials");
+      console.log("LOGIN ERROR:", err.response?.data || err.message);
+      alert(err.response?.data?.message || "Invalid credentials");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -35,6 +49,7 @@ function Login() {
             type="email"
             placeholder="Email"
             style={styles.input}
+            value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
           />
@@ -43,12 +58,13 @@ function Login() {
             type="password"
             placeholder="Password"
             style={styles.input}
+            value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
           />
 
-          <button type="submit" style={styles.button}>
-            Log In
+          <button type="submit" style={styles.button} disabled={loading}>
+            {loading ? "Logging in..." : "Log In"}
           </button>
         </form>
       </div>
