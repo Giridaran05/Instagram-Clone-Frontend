@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: "http://localhost:5000/api", // 🔥 VERY IMPORTANT
+  baseURL: "https://instagram-clone-1-d2th.onrender.com", // 🔥 VERY IMPORTANT
 });
 
 API.interceptors.request.use((req) => {
