@@ -91,7 +91,7 @@ function Feed() {
           {post.imageUrl && (
             <div style={{ width: "100%", height: "400px" }}>
               <img
-                src={`http://localhost:5000${post.imageUrl}`}
+                src={`${import.meta.env.VITE_API_URL}${post.imageUrl}`}
                 alt="post"
                 style={{
                   width: "100%",
